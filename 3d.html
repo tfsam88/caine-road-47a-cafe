@@ -3126,17 +3126,6 @@ const foldShell = makeOrigamiPivot(cafeRoot, -0.35, 0, -2.5);
 {
   const wallShell = makeExtrudedFromSvg(OUTER_SHELL_SVG, WALL_H, matPlaster, 0);
   foldShell.content.add(wallShell);
-
-  // Olive green vertical subway tile dado along the right retail wall (from bar front to storefront)
-  const [rw1x, rw1z] = svg2w(558, 241);
-  const [rw2x, rw2z] = svg2w(710, 452);
-  const dx = rw2x - rw1x, dz = rw2z - rw1z;
-  const rLen = Math.hypot(dx, dz);
-  const tileWall = new THREE.Mesh(new THREE.BoxGeometry(rLen * 0.92, 1.70, 0.025), matOliveTile);
-  tileWall.position.set((rw1x + rw2x) * 0.5 - 0.14, 0.85, (rw1z + rw2z) * 0.5 + 0.06);
-  tileWall.rotation.y = -Math.atan2(dz, dx);
-  tileWall.receiveShadow = true;
-  foldShell.content.add(tileWall);
 }
 
 // --- C. STOREFRONT ELEVATION ALONG ELGIN STREET (Exact 6211 mm Proportions) ---
@@ -3237,9 +3226,9 @@ let slidingDoorMesh = null;
   flatGlass.position.set(nCx, 0.18 + nicheH * 0.5, zF + 0.02);
   foldStorefront.content.add(flatGlass);
 
-  // Interior Window Seating Zone (店內玻璃位置：圓形茶几＋兩張對坐座椅)
+  // Interior Window Seating Zone (店內玻璃位置：圓形茶几＋兩張對坐座椅，緊貼玻璃牆身)
   const seatZone = new THREE.Group();
-  const seatZ = zF - 0.54;
+  const seatZ = zF - 0.35;
   // Low round walnut coffee table (茶几: 620H, Ø460)
   const tblTop = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.032, 24), matWalnut);
   tblTop.position.set(nCx, 0.62, seatZ); tblTop.castShadow = true; tblTop.receiveShadow = true;
@@ -3394,8 +3383,24 @@ function addRotBox(parent, rx, ry, rw, rd, y0, h, mat, edges = true) {
   return m;
 }
 
-// 1. Raised +80mm Food Prep Plinth (Spec #2)
-addRotBox(interiorGroup, 145, 0, 278, 173, 0, PREP_FLOOR_Y, matPrepFloor, true);
+// Exact right structural wall coordinates in rotated frame:
+// Back-right pier: rx = 423.0 (ry = 0..34.4) | Main right wall inner face: rx = 435.3 (ry = 34.4..445.6)
+// Protruding 727x150 column: rx = 421.0 (ry = 268.3..328.0)
+const RW_X = 435.3;
+
+// Helper for proportional olive-green vertical subway tile cladding flush to structural wall faces
+function addOliveClad(rx, ry, rw, rd, y0, h) {
+  const spanM = Math.max(rw, rd) * SCALE;
+  const t = oliveTileTex.clone();
+  t.needsUpdate = true;
+  t.repeat.set(Math.max(0.25, spanM * 1.15), Math.max(0.5, h * 1.12));
+  const m = patchIntroMat(new THREE.MeshStandardMaterial({ map: t, roughness: 0.24, metalness: 0.05 }));
+  return addRotBox(interiorGroup, rx, ry, rw, rd, y0, h, m, false);
+}
+
+// 1. Raised +80mm Food Prep Plinth (Spec #2 — L-notched around back-right pier, 0mm flush to right wall rx=435.3)
+addRotBox(interiorGroup, 145, 0, 423 - 145, 34.4, 0, PREP_FLOOR_Y, matPrepFloor, false);
+addRotBox(interiorGroup, 145, 34.4, RW_X - 145, 173 - 34.4, 0, PREP_FLOOR_Y, matPrepFloor, true);
 
 // 2. Spec #10: Back Wall Overhead Structural Beam (高 1700, 深 170, along X=27..423)
 addRotBox(interiorGroup, 27, 0, 396, 14, 1.70, WALL_H - 1.70, matBeamAccent, true);
@@ -3406,16 +3411,18 @@ addRotBox(interiorGroup, 74, 98, 5, 16, 0, WALL_H, matPlaster, true);      // To
 addRotBox(interiorGroup, 28, 109, 51, 5, 0, WALL_H, matPlaster, true);     // Toilet bottom wall
 addRotBox(interiorGroup, 74, 24, 5, 74, 2.15, WALL_H - 2.15, matPlaster, false); // Transom over PD door
 
-// Olive-green vertical subway tiles on Toilet Exterior Wall (seen through the flat clear glass window, exact 1.70m height matching kitchen back wall!)
-{
-  const toiletTileTex = oliveTileTex.clone();
-  toiletTileTex.needsUpdate = true;
-  toiletTileTex.repeat.set(0.75, 1.9);
-  const matToiletOliveTile = patchIntroMat(new THREE.MeshStandardMaterial({ map: toiletTileTex, roughness: 0.24, metalness: 0.05 }));
-  addRotBox(interiorGroup, 41, 114, 38.5, 1.1, 0, 1.70, matToiletOliveTile, false);   // Outer face facing glass window
-  addRotBox(interiorGroup, 79, 0, 1.1, 24, 0, 1.70, matToiletOliveTile, false);       // Outer corridor top stub
-  addRotBox(interiorGroup, 79, 98, 1.1, 16.5, 0, 1.70, matToiletOliveTile, false);    // Outer corridor bottom stub
-}
+// Olive-green vertical subway tiles on Toilet Exterior Wall (1.70m height matching kitchen back wall)
+addOliveClad(41, 114, 38.5, 1.1, 0, 1.70);   // Outer face facing glass window
+addOliveClad(79, 0, 1.1, 24, 0, 1.70);       // Outer corridor top stub
+addOliveClad(79, 98, 1.1, 16.5, 0, 1.70);    // Outer corridor bottom stub
+
+// Contour-Following Olive-Green Vertical Subway Tiles along RIGHT EXISTING WALL (0..1.70m, NOT a straight line — hugs every step & 727x150 column with 0mm gap!)
+addOliveClad(RW_X - 1.2, 34.4, 1.2, 173 - 34.4, PREP_FLOOR_Y + 0.90, 1.70 - (PREP_FLOOR_Y + 0.90)); // Right kitchen splashback above sink/counters
+addOliveClad(RW_X - 1.2, 173, 1.2, 268.3 - 173, 0, 1.70);          // Seg 1: front bar -> 727x150 column
+addOliveClad(421.0, 267.1, RW_X - 421.0, 1.2, 0, 1.70);            // Seg 2: 727x150 column back return
+addOliveClad(419.8, 267.1, 1.2, 329.2 - 267.1, 0, 1.70);           // Seg 3: 727x150 column inner face
+addOliveClad(421.0, 328.0, RW_X - 421.0, 1.2, 0, 1.70);            // Seg 4: 727x150 column front return
+addOliveClad(RW_X - 1.2, 328.0, 1.2, 445.6 - 328.0, 0, 1.70);      // Seg 5: 727x150 column -> storefront corner
 
 // Food Prep Left Partition (half-height matching the 900H double-swing kitchen door at Y=62..106!)
 addRotBox(interiorGroup, 141, 0, 5, 62, 0, PREP_FLOOR_Y + 0.90, matPlaster, true);      // Half-height partition flush with 900H swing door
@@ -3440,10 +3447,10 @@ addRotBox(interiorGroup, 141, 106, 5, 52, 0, 1.00, matMicrocement, true);       
   interiorGroup.add(swingDoor);
 }
 
-// 4. Spec #2 & #5: FRONT COFFEE BAR (700 deep, FLAT 1000H, ROUNDED LEFT CORNER!)
+// 4. Spec #2 & #5: FRONT COFFEE BAR (700 deep, FLAT 1000H, ROUNDED LEFT CORNER, 0mm FLUSH to right wall rx=435.3!)
 {
   // Extrude exact rounded-corner counter shape in rotated local coordinates
-  const cX0 = 141 * SCALE, cX1 = 423 * SCALE;
+  const cX0 = 141 * SCALE, cX1 = RW_X * SCALE;
   const cZ0 = 116 * SCALE, cZ1 = 173 * SCALE;
   const r = 18 * SCALE; // ~238mm smooth rounded corner
   const barShape = new THREE.Shape();
@@ -3470,17 +3477,20 @@ addRotBox(interiorGroup, 141, 106, 5, 52, 0, 1.00, matMicrocement, true);       
   barTop.castShadow = true; barTop.receiveShadow = true;
   interiorGroup.add(barTop);
 
-  // Subtle recessed dark toe-kick plinth under front counter
-  const kick = addRotBox(interiorGroup, 152, 169, 268, 4, 0, 0.08, matPlinth, false);
+  // Subtle recessed dark toe-kick plinth under front counter (flush to right wall)
+  addRotBox(interiorGroup, 152, 169, RW_X - 152, 4, 0, 0.08, matPlinth, false);
 
-  // Olive green vertical tile accent along customer-facing lower apron
-  const apronTile = addRotBox(interiorGroup, 165, 172.5, 252, 1.2, 0.09, 0.72, matOliveTile, false);
+  // Olive green vertical tile accent along customer-facing lower apron (flush to right wall)
+  addOliveClad(165, 172.5, RW_X - 165, 1.2, 0.09, 0.72);
 }
 
-// 5. BACK COUNTER (610mm deep, 900H above +80mm floor) + Spec #1 FRIDGE (1800×600×800H) + WALNUT FLOATING SHELVES
+// 5. BACK COUNTER (610mm deep, 900H above +80mm floor, L-notched around back-right pier & 0mm flush to rx=435.3) + Spec #1 FRIDGE + WALNUT FLOATING SHELVES
 {
-  // Back counter worktop slab (y = 0.08 + 0.86 .. 0.90)
-  addRotBox(interiorGroup, 146, 0, 277, 50, PREP_FLOOR_Y + 0.85, 0.05, matMicrocement, true);
+  // Notched back counter worktop slab (flush against pier rx=423 for ry=0..34.4, and flush against right wall rx=435.3 for ry=34.4..50)
+  addRotBox(interiorGroup, 146, 0, 423 - 146, 34.4, PREP_FLOOR_Y + 0.85, 0.05, matMicrocement, false);
+  addRotBox(interiorGroup, 146, 34.4, RW_X - 146, 50 - 34.4, PREP_FLOOR_Y + 0.85, 0.05, matMicrocement, true);
+  // Flush right filler enclosure closing the 423..435.3 pocket at ry=34.4..50 so zero gap exists beside the fridge
+  addRotBox(interiorGroup, 420, 34.4, RW_X - 420, 50 - 34.4, PREP_FLOOR_Y, 0.85, matSteel, false);
   // Left stainless storage rack (RACK: X=148..264)
   addRotBox(interiorGroup, 148, 4, 114, 44, PREP_FLOOR_Y + 0.14, 0.03, matSteel, false);
   addRotBox(interiorGroup, 148, 4, 114, 44, PREP_FLOOR_Y + 0.48, 0.03, matSteel, false);
@@ -3489,17 +3499,17 @@ addRotBox(interiorGroup, 141, 106, 5, 52, 0, 1.00, matMicrocement, true);       
       addRotBox(interiorGroup, lx, ly, 3, 3, PREP_FLOOR_Y, 0.85, matSteel, false);
     }
   }
-  // Spec #1: Under-Counter Commercial Fridge (W.T. REF 1800×600×800H at X=272..420, Y=2..50)
-  addRotBox(interiorGroup, 272, 2, 148, 48, PREP_FLOOR_Y + 0.04, 0.80, matSteel, true);
+  // Spec #1: Under-Counter Commercial Fridge (W.T. REF 1800×600×800H at X=272..423, Y=0.5..50)
+  addRotBox(interiorGroup, 272, 0.5, 151, 49.5, PREP_FLOOR_Y + 0.04, 0.80, matSteel, true);
   // Three fridge doors & recessed handles
   for (let d = 0; d < 3; d++) {
-    const dx = 276 + d * 48;
-    addRotBox(interiorGroup, dx, 49.5, 44, 1.5, PREP_FLOOR_Y + 0.08, 0.72, matSteel, false);
-    addRotBox(interiorGroup, dx + 34, 51, 3, 1.6, PREP_FLOOR_Y + 0.34, 0.24, matDarkSteel, false);
+    const dx = 276 + d * 49;
+    addRotBox(interiorGroup, dx, 49.5, 45, 1.5, PREP_FLOOR_Y + 0.08, 0.72, matSteel, false);
+    addRotBox(interiorGroup, dx + 35, 51, 3, 1.6, PREP_FLOOR_Y + 0.34, 0.24, matDarkSteel, false);
   }
 
-  // Brushed aluminum splashback + Olive vertical tile back feature wall above back counter (below 1700H beam)
-  addRotBox(interiorGroup, 146, 0.5, 277, 2, PREP_FLOOR_Y + 0.90, 0.72, matOliveTile, false);
+  // Olive vertical tile back feature wall above back counter (0mm flush to back wall, up to 1700H beam)
+  addOliveClad(146, 0.5, 423 - 146, 1.4, PREP_FLOOR_Y + 0.90, 1.70 - (PREP_FLOOR_Y + 0.90));
 
   // Two Walnut Floating Shelves (兩層木色層板) mounted below the 1700H structural beam (at y=1.34m and y=1.62m)
   for (const sy of [1.34, 1.62]) {
@@ -3520,18 +3530,20 @@ addRotBox(interiorGroup, 141, 106, 5, 52, 0, 1.00, matMicrocement, true);       
   }
 }
 
-// 6. Spec #3: DOUBLE SINK + GREASE TRAP UNDER (X=375..421, Y=54..112)
+// 6. Spec #3: DOUBLE SINK + GREASE TRAP UNDER (0mm FLUSH to right wall rx=435.3, bridging back counter ry=50 to front bar ry=116!)
 {
-  addRotBox(interiorGroup, 375, 54, 46, 58, PREP_FLOOR_Y + 0.80, 0.10, matSteel, true);
+  addRotBox(interiorGroup, 385, 50, RW_X - 385, 66, PREP_FLOOR_Y + 0.80, 0.10, matSteel, true);
+  // Recessed stainless apron skirt & side supports down to plinth
+  addRotBox(interiorGroup, 385, 50, 3, 66, PREP_FLOOR_Y, 0.80, matSteel, false);
   // Two recessed stainless sink basins (dark inner wells)
-  addRotBox(interiorGroup, 381, 60, 34, 20, PREP_FLOOR_Y + 0.885, 0.02, matDarkSteel, false);
-  addRotBox(interiorGroup, 381, 86, 34, 20, PREP_FLOOR_Y + 0.885, 0.02, matDarkSteel, false);
-  // Swan-neck chrome tap
+  addRotBox(interiorGroup, 393, 57, 34, 22, PREP_FLOOR_Y + 0.885, 0.02, matDarkSteel, false);
+  addRotBox(interiorGroup, 393, 86, 34, 22, PREP_FLOOR_Y + 0.885, 0.02, matDarkSteel, false);
+  // Swan-neck chrome tap near right wall
   const tapPost = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.28, 10), matSteel);
-  tapPost.position.set(416 * SCALE, PREP_FLOOR_Y + 1.04, 83 * SCALE);
+  tapPost.position.set(430 * SCALE, PREP_FLOOR_Y + 1.04, 83 * SCALE);
   interiorGroup.add(tapPost);
-  // Grease Trap (G.T. Under) cleanly visible beneath sink
-  addRotBox(interiorGroup, 382, 62, 32, 42, PREP_FLOOR_Y + 0.02, 0.36, matSteel, true);
+  // Grease Trap (G.T. Under) cleanly flush beneath sink
+  addRotBox(interiorGroup, 394, 62, 36, 42, PREP_FLOOR_Y + 0.02, 0.36, matSteel, true);
 }
 
 // 7. COMMERCIAL 2-GROUP ESPRESSO MACHINE, GRINDER & ICE MACHINE ON FRONT BAR
@@ -3582,8 +3594,8 @@ addRotBox(interiorGroup, 141, 106, 5, 52, 0, 1.00, matMicrocement, true);       
   pastry.rotation.x = Math.PI / 2; pastry.position.set(218 * SCALE, 1.05, 148 * SCALE);
   interiorGroup.add(pastry);
 
-  // Under-counter Ice Machine (X=368..416)
-  addRotBox(interiorGroup, 368, 120, 48, 44, PREP_FLOOR_Y + 0.02, 0.84, matSteel, true);
+  // Under-counter Ice Machine (flush to right wall rx=435.3!)
+  addRotBox(interiorGroup, 382, 120, RW_X - 382, 44, PREP_FLOOR_Y + 0.02, 0.84, matSteel, true);
 }
 
 // 8. TOILET FIXTURES + Spec #6 (High Wall Cab), #8 (L-Cab 850H), #9 (PD Door) & Spec #7 (MCB Push Cab)
