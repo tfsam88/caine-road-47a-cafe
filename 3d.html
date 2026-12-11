@@ -673,10 +673,10 @@
     </div>
   </div>
   <div class="nav-controls">
-    <button id="btn-mode" class="hud-pill" title="切換滾動導覽 / 自由旋轉 (O)">自由旋轉 Free Orbit</button>
-    <button id="btn-roof" class="hud-pill" title="屋頂剖視透視 (T)">屋頂透視</button>
-    <button id="btn-ar" class="hud-pill" title="顯示 10 項手繪規格 3D 標註 (L)">10項規格標註</button>
-    <button id="btn-replay" class="hud-pill" title="重播平面圖摺疊 3D 開場 (R)">重播開場</button>
+    <button id="btn-mode" class="hud-pill" title="切換自由旋轉 / 返回滾動導覽 (Z)">自由旋轉 Free Orbit (Z)</button>
+    <button id="btn-roof" class="hud-pill" title="屋頂剖視透視 (X)">屋頂透視 (X)</button>
+    <button id="btn-ar" class="hud-pill" title="顯示 10 項手繪規格 3D 標註 (C)">10項規格標註 (C)</button>
+    <button id="btn-replay" class="hud-pill" title="重播平面圖摺疊 3D 開場 (V)">重播開場 (V)</button>
   </div>
 </header>
 
@@ -696,7 +696,7 @@
 
 <div id="orbit-banner">
   <span>拖曳旋轉 · 滾輪縮放 · 右鍵平移</span>
-  <button id="btn-exit-orbit" class="intro-skip">返回導覽 (O)</button>
+  <button id="btn-exit-orbit" class="intro-skip">返回導覽 (Z)</button>
 </div>
 
 <div id="scroll-cue">
@@ -4201,7 +4201,7 @@ function setMode(mode) {
   }
   document.body.classList.toggle('free-orbit', isOrbit);
   document.getElementById('btn-mode').classList.toggle('active', isOrbit);
-  document.getElementById('btn-mode').textContent = isOrbit ? '返回滾動導覽' : '自由旋轉 Free Orbit';
+  document.getElementById('btn-mode').textContent = isOrbit ? '返回滾動導覽 (Z)' : '自由旋轉 Free Orbit (Z)';
   controls.enabled = isOrbit;
   if (isOrbit) {
     controls.target.copy(curCamTarget);
@@ -4263,12 +4263,13 @@ document.querySelectorAll('.mood-btn').forEach(btn => {
 });
 
 window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   const k = e.key.toLowerCase();
-  if (k === 'o') setMode(viewMode === 'orbit' ? 'scroll' : 'orbit');
-  else if (k === 't') toggleRoof();
-  else if (k === 'l') toggleAR();
-  else if (k === 'r') replayIntro();
+  if (k === 'z') setMode(viewMode === 'orbit' ? 'scroll' : 'orbit');
+  else if (k === 'x') toggleRoof();
+  else if (k === 'c') toggleAR();
+  else if (k === 'v') replayIntro();
   else if (k === 'h') document.body.classList.toggle('hud-hidden');
 });
 
