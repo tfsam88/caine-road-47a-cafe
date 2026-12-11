@@ -3141,8 +3141,8 @@ let slidingDoorMesh = null;
   const extL = svg2w(192, 486)[0];
   const extR = svg2w(754, 486)[0];
   const fasciaW = extR - extL;
-  const fascia = new THREE.Mesh(new THREE.BoxGeometry(fasciaW, WALL_H - DOOR_H, 0.28), matPlasterExt);
-  fascia.position.set((extL + extR) * 0.5, DOOR_H + (WALL_H - DOOR_H) * 0.5, zF + 0.02);
+  const fascia = new THREE.Mesh(new THREE.BoxGeometry(fasciaW, WALL_H - DOOR_H, 0.22), matPlasterExt);
+  fascia.position.set((extL + extR) * 0.5, DOOR_H + (WALL_H - DOOR_H) * 0.5, zF - 0.11);
   fascia.castShadow = true; fascia.receiveShadow = true;
   addInkEdges(fascia, 42);
   foldStorefront.content.add(fascia);
@@ -3160,30 +3160,30 @@ let slidingDoorMesh = null;
     new THREE.PlaneGeometry(2.3, 0.42),
     new THREE.MeshBasicMaterial({ map: signTex, transparent: true, opacity: 0.96 })
   );
-  signPlane.position.set((x0 + xEnd) * 0.5 + 0.2, DOOR_H + 0.30, zF + 0.168);
+  signPlane.position.set((x0 + xEnd) * 0.5 + 0.2, DOOR_H + 0.30, zF + 0.008);
   foldStorefront.content.add(signPlane);
 
   // Subtle brass sign underline bar
-  const signBar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.018, 0.025), matGlowSign);
-  signBar.position.set((x0 + xEnd) * 0.5 + 0.2, DOOR_H + 0.11, zF + 0.165);
+  const signBar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.018, 0.014), matGlowSign);
+  signBar.position.set((x0 + xEnd) * 0.5 + 0.2, DOOR_H + 0.11, zF + 0.006);
   foldStorefront.content.add(signBar);
 
-  // SEG 1: Far-left brick stub (111 mm)
+  // SEG 1: Far-left brick stub (111 mm, outer face flush at BD line zF)
   const stub1 = new THREE.Mesh(new THREE.BoxGeometry(0.111, DOOR_H, 0.22), matPlasterExt);
-  stub1.position.set(x0 + 0.0555, DOOR_H * 0.5, zF);
+  stub1.position.set(x0 + 0.0555, DOOR_H * 0.5, zF - 0.11);
   stub1.castShadow = true; stub1.receiveShadow = true;
   foldStorefront.content.add(stub1);
 
-  // SEG 2: 1600 mm GLASS BLOCK WALL + RECESSED WALNUT STANDING COFFEE NICHE
+  // SEG 2: 1600 mm GLASS BLOCK WALL + SMOOTH FLAT CLEAR GLASS WINDOW (flush inside BD line zF)
   const gbX0 = x0 + 0.111;
   const gbW = 1.60;
-  // Dark plinth (180H)
-  const gbPlinth = new THREE.Mesh(new THREE.BoxGeometry(gbW, 0.18, 0.24), matPlinth);
-  gbPlinth.position.set(gbX0 + gbW * 0.5, 0.09, zF);
+  // Dark plinth (180H, outer face flush at BD line zF, inner face at zF - 0.22)
+  const gbPlinth = new THREE.Mesh(new THREE.BoxGeometry(gbW, 0.18, 0.22), matPlinth);
+  gbPlinth.position.set(gbX0 + gbW * 0.5, 0.09, zF - 0.11);
   gbPlinth.castShadow = true; gbPlinth.receiveShadow = true;
   foldStorefront.content.add(gbPlinth);
 
-  // Glass blocks surrounding the recessed standing niche (niche centered: width 0.80m, y=0.18..1.86)
+  // Glass blocks surrounding the flat clear glass window (centered: width 0.80m, y=0.18..1.86)
   const nicheW = 0.80, nicheH = 1.68, nicheLeftW = (gbW - nicheW) * 0.5;
   const gbGridBlocks = new THREE.Group();
   const blockSize = 0.19;
@@ -3194,7 +3194,7 @@ let slidingDoorMesh = null;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const blk = new THREE.Mesh(new THREE.BoxGeometry(cw - 0.012, ch - 0.012, 0.10), matGlassBlock);
-        blk.position.set(bx + (c + 0.5) * cw, by + (r + 0.5) * ch, zF + 0.02);
+        blk.position.set(bx + (c + 0.5) * cw, by + (r + 0.5) * ch, zF - 0.08);
         blk.castShadow = true;
         gbGridBlocks.add(blk);
       }
@@ -3205,30 +3205,30 @@ let slidingDoorMesh = null;
   addGlassBlockRect(gbX0 + nicheLeftW, 0.18 + nicheH, nicheW, DOOR_H - (0.18 + nicheH));
   foldStorefront.content.add(gbGridBlocks);
 
-  // Smooth Flat Clear Viewing Glass Window (平滑平面清玻璃, flush with glass block facade)
+  // Smooth Flat Clear Viewing Glass Window (平滑平面清玻璃, flush with glass block facade inside BD line)
   const nCx = gbX0 + gbW * 0.5;
   const frameD = 0.13;
   // Flush walnut window frame (top, sill, left & right jambs)
   const nTop = new THREE.Mesh(new THREE.BoxGeometry(nicheW + 0.07, 0.05, frameD), matWalnut);
-  nTop.position.set(nCx, 0.18 + nicheH, zF + 0.02);
+  nTop.position.set(nCx, 0.18 + nicheH, zF - 0.08);
   foldStorefront.content.add(nTop);
   const nSill = new THREE.Mesh(new THREE.BoxGeometry(nicheW + 0.07, 0.045, frameD), matWalnut);
-  nSill.position.set(nCx, 0.20, zF + 0.02);
+  nSill.position.set(nCx, 0.20, zF - 0.08);
   foldStorefront.content.add(nSill);
   for (const s of [-1, 1]) {
     const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.045, nicheH, frameD), matWalnut);
-    jamb.position.set(nCx + s * (nicheW * 0.5 + 0.015), 0.18 + nicheH * 0.5, zF + 0.02);
+    jamb.position.set(nCx + s * (nicheW * 0.5 + 0.015), 0.18 + nicheH * 0.5, zF - 0.08);
     jamb.castShadow = true;
     foldStorefront.content.add(jamb);
   }
   // Single flat smooth transparent glass sheet (zero opaque backing — sees straight inside!)
   const flatGlass = new THREE.Mesh(new THREE.BoxGeometry(nicheW, nicheH - 0.04, 0.012), matClearGlass);
-  flatGlass.position.set(nCx, 0.18 + nicheH * 0.5, zF + 0.02);
+  flatGlass.position.set(nCx, 0.18 + nicheH * 0.5, zF - 0.08);
   foldStorefront.content.add(flatGlass);
 
-  // Interior Window Seating Zone (店內玻璃位置：圓形茶几＋兩張對坐座椅，緊貼玻璃牆身)
+  // Interior Window Seating Zone (店內玻璃位置：圓形茶几＋兩張對坐座椅，緊貼玻璃牆身內緣 zF - 0.22)
   const seatZone = new THREE.Group();
-  const seatZ = zF - 0.35;
+  const seatZ = zF - 0.45;
   // Low round walnut coffee table (茶几: 620H, Ø460)
   const tblTop = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.032, 24), matWalnut);
   tblTop.position.set(nCx, 0.62, seatZ); tblTop.castShadow = true; tblTop.receiveShadow = true;
@@ -3276,24 +3276,24 @@ let slidingDoorMesh = null;
   seatZone.add(makeCafeChair(nCx + 0.46, seatZ, -Math.PI * 0.5));  // Right seat facing left toward table
   foldFloor.content.add(seatZone);
 
-  // SEG 3: 1200 mm MIDDLE BRICK WALL (砌磚牆 1200 + 趟門收納位 behind it)
+  // SEG 3: 1200 mm MIDDLE BRICK WALL (砌磚牆 1200, outer face strictly flush at BD line zF)
   const bwX0 = gbX0 + gbW;
   const bwW = 1.20;
   const midWall = new THREE.Mesh(new THREE.BoxGeometry(bwW, DOOR_H - 0.18, 0.22), matPlasterExt);
-  midWall.position.set(bwX0 + bwW * 0.5, 0.18 + (DOOR_H - 0.18) * 0.5, zF + 0.01);
+  midWall.position.set(bwX0 + bwW * 0.5, 0.18 + (DOOR_H - 0.18) * 0.5, zF - 0.11);
   midWall.castShadow = true; midWall.receiveShadow = true;
   addInkEdges(midWall, 42);
   foldStorefront.content.add(midWall);
-  const midPlinth = new THREE.Mesh(new THREE.BoxGeometry(bwW, 0.18, 0.24), matPlinth);
-  midPlinth.position.set(bwX0 + bwW * 0.5, 0.09, zF + 0.01);
+  const midPlinth = new THREE.Mesh(new THREE.BoxGeometry(bwW, 0.18, 0.22), matPlinth);
+  midPlinth.position.set(bwX0 + bwW * 0.5, 0.09, zF - 0.11);
   foldStorefront.content.add(midPlinth);
 
-  // SEG 4: 900 mm MAIN ENTRANCE WALNUT SLIDING DOOR (往左趟, open behind 1200 brick wall!)
+  // SEG 4: 900 mm MAIN ENTRANCE WALNUT SLIDING DOOR (往左趟, tucked cleanly behind 1200 brick wall inside BD line)
   const sdX0 = bwX0 + bwW;
   const sdW = 0.90;
   // Top sliding track rail spanning across door + pocket
   const track = new THREE.Mesh(new THREE.BoxGeometry(sdW + 1.05, 0.055, 0.06), matDarkSteel);
-  track.position.set(sdX0 + sdW * 0.5 - 0.52, DOOR_H - 0.028, zF - 0.12);
+  track.position.set(sdX0 + sdW * 0.5 - 0.52, DOOR_H - 0.028, zF - 0.26);
   foldStorefront.content.add(track);
   // Walnut door leaf (positioned slid 82% LEFT into pocket so entrance is invitingly open per licence)
   const doorGrp = new THREE.Group();
@@ -3310,43 +3310,43 @@ let slidingDoorMesh = null;
   // Brass vertical pull handle
   const dHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 10), matBrass);
   dHandle.position.set(sdW * 0.5 - 0.09, 1.08, 0.045); doorGrp.add(dHandle);
-  doorGrp.position.set(sdX0 + sdW * 0.5 - 0.78, 0.01, zF - 0.12);
+  doorGrp.position.set(sdX0 + sdW * 0.5 - 0.78, 0.01, zF - 0.26);
   slidingDoorMesh = doorGrp;
   foldStorefront.content.add(doorGrp);
 
-  // SEG 5: 100 mm Pier/Frame between sliding door and folding window
+  // SEG 5: 100 mm Pier/Frame between sliding door and folding window (flush at BD line zF)
   const pierX0 = sdX0 + sdW;
   const pier = new THREE.Mesh(new THREE.BoxGeometry(0.10, DOOR_H, 0.22), matPlasterExt);
-  pier.position.set(pierX0 + 0.05, DOOR_H * 0.5, zF);
+  pier.position.set(pierX0 + 0.05, DOOR_H * 0.5, zF - 0.11);
   pier.castShadow = true; pier.receiveShadow = true;
   foldStorefront.content.add(pier);
 
-  // SEG 6: 2300 mm 6-PANEL WALNUT FOLDING WINDOW + 450H × 460D BENCH SEAT
+  // SEG 6: 2300 mm 6-PANEL WALNUT FOLDING WINDOW + 450H × 460D BENCH SEAT (STRICTLY FLUSH WITH BD LINE zF — 0mm PROTRUSION!)
   const fwX0 = pierX0 + 0.10;
   const fwW = 2.30;
-  // Outer walnut window frame (top, left, right)
-  const fwTop = new THREE.Mesh(new THREE.BoxGeometry(fwW, 0.07, 0.24), matWalnut);
-  fwTop.position.set(fwX0 + fwW * 0.5, DOOR_H - 0.035, zF);
+  // Outer walnut window frame (top, left, right — outer face flush at BD line zF)
+  const fwTop = new THREE.Mesh(new THREE.BoxGeometry(fwW, 0.07, 0.22), matWalnut);
+  fwTop.position.set(fwX0 + fwW * 0.5, DOOR_H - 0.035, zF - 0.11);
   foldStorefront.content.add(fwTop);
   for (const fx of [fwX0 + 0.035, fwX0 + fwW - 0.035]) {
-    const fPost = new THREE.Mesh(new THREE.BoxGeometry(0.07, DOOR_H, 0.24), matWalnut);
-    fPost.position.set(fx, DOOR_H * 0.5, zF);
+    const fPost = new THREE.Mesh(new THREE.BoxGeometry(0.07, DOOR_H, 0.22), matWalnut);
+    fPost.position.set(fx, DOOR_H * 0.5, zF - 0.11);
     fPost.castShadow = true;
     foldStorefront.content.add(fPost);
   }
-  // Built-in Bench Seat (450H × 460D × 2300W)
-  const benchBase = new THREE.Mesh(new THREE.BoxGeometry(fwW - 0.04, 0.40, 0.42), matPlasterExt);
-  benchBase.position.set(fwX0 + fwW * 0.5, 0.20, zF - 0.02);
+  // Built-in Bench Seat (450H × 460D × 2300W — outer face strictly flush at BD line zF, extending 100% inward!)
+  const benchBase = new THREE.Mesh(new THREE.BoxGeometry(fwW - 0.02, 0.40, 0.45), matPlasterExt);
+  benchBase.position.set(fwX0 + fwW * 0.5, 0.20, zF - 0.225);
   benchBase.castShadow = true; benchBase.receiveShadow = true;
   addInkEdges(benchBase, 42);
   foldStorefront.content.add(benchBase);
-  const benchTop = new THREE.Mesh(new THREE.BoxGeometry(fwW + 0.02, 0.055, 0.48), matWalnut);
-  benchTop.position.set(fwX0 + fwW * 0.5, 0.427, zF + 0.01);
+  const benchTop = new THREE.Mesh(new THREE.BoxGeometry(fwW, 0.055, 0.46), matWalnut);
+  benchTop.position.set(fwX0 + fwW * 0.5, 0.427, zF - 0.23);
   benchTop.castShadow = true; benchTop.receiveShadow = true;
   addInkEdges(benchTop, 42);
   foldStorefront.content.add(benchTop);
 
-  // 6-Panel Accordion Walnut Folding Leaves stacked cleanly on RIGHT side (向右收摺)
+  // 6-Panel Accordion Walnut Folding Leaves stacked cleanly on RIGHT side INSIDE BD line (向右收摺, zero street overhang)
   const leafH = DOOR_H - 0.45 - 0.07;
   const leafW = 0.36;
   for (let i = 0; i < 6; i++) {
@@ -3356,7 +3356,7 @@ let slidingDoorMesh = null;
     const frame = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.036), matWalnut);
     const pane = new THREE.Mesh(new THREE.BoxGeometry(leafW - 0.08, leafH - 0.14, 0.04), matClearGlass);
     leaf.add(frame, pane);
-    leaf.position.set(lx, 0.455 + leafH * 0.5, zF + 0.02);
+    leaf.position.set(lx, 0.455 + leafH * 0.5, zF - 0.22);
     leaf.rotation.y = angle;
     frame.castShadow = true;
     foldStorefront.content.add(leaf);
