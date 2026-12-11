@@ -3370,9 +3370,9 @@ addRotBox(interiorGroup, 74, 98, 5, 16, 0, WALL_H, matPlaster, true);      // To
 addRotBox(interiorGroup, 28, 109, 51, 5, 0, WALL_H, matPlaster, true);     // Toilet bottom wall
 addRotBox(interiorGroup, 74, 24, 5, 74, 2.15, WALL_H - 2.15, matPlaster, false); // Transom over PD door
 
-// Food Prep Left Partition (with opening at Y=62..106 for Spec #4 900H double-swing door!)
-addRotBox(interiorGroup, 141, 0, 5, 62, 0, WALL_H, matPlaster, true);      // Back section up to door
-addRotBox(interiorGroup, 141, 106, 5, 52, 0, 1.00, matMicrocement, true);  // Dwarf wall merging into rounded bar corner
+// Food Prep Left Partition (half-height matching the 900H double-swing kitchen door at Y=62..106!)
+addRotBox(interiorGroup, 141, 0, 5, 62, 0, PREP_FLOOR_Y + 0.90, matPlaster, true);      // Half-height partition flush with 900H swing door
+addRotBox(interiorGroup, 141, 106, 5, 52, 0, 1.00, matMicrocement, true);              // Dwarf wall merging into rounded bar corner
 
 // Spec #4: 900H Double-Swing Half-Height Walnut Door (可內外推) at X=143, Y=62..106
 {
