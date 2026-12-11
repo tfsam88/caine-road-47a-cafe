@@ -730,7 +730,7 @@
         <span class="sr-only">47A Caine Rd Coffee House — 中環堅道 47A 號地庫咖啡店</span>
       </h1>
       <p class="sw-hero-sub">
-        按照最新 <strong>v1.25 整合平面圖、吧台剖面圖及正門立面實尺</strong> 1:1 還原：由建築平面圖摺疊展開，呈現伊利近街 6211 mm 正門、1600 玻璃磚立飲凹槽、往左趟 900 主入口與 2300 六摺胡桃木窗台座位。
+        按照最新 <strong>v1.25 整合平面圖、吧台剖面圖及正門立面實尺</strong> 1:1 還原：由建築平面圖摺疊展開，呈現伊利近街 6211 mm 正門、1600 玻璃磚配平面清玻璃窗與店內對坐茶几、往左趟 900 主入口與 2300 六摺胡桃木窗台座位。
       </p>
       <div class="sw-hero-metrics">
         <span class="metric-chip">持牌 22.9 m²</span>
@@ -779,14 +779,14 @@
     </article>
   </section>
 
-  <!-- Chapter 04: Glass Block Niche & Full-Height MCB Cabinet -->
+  <!-- Chapter 04: Glass Block Window, Interior Coffee Seating & MCB Cabinet -->
   <section class="sw-chapter align-tr" id="ch-3" data-chapter="3">
     <article class="sw-card">
       <div class="sw-card-kicker"><span>04 / 06 · LEFT FACADE & MCB</span><span>1600 + 1200 mm</span></div>
-      <h2>Glass Block & Niche</h2>
-      <div class="sw-card-zh">1600 玻璃磚立飲凹槽・入口左側全高 MCB 按彈櫃</div>
+      <h2>Glass Window & Seating</h2>
+      <div class="sw-card-zh">1600 玻璃磚平滑清玻璃・店內對坐茶几・洗手間綠磚外牆</div>
       <p>
-        門面左區以透光方格玻璃磚牆配胡桃木框立飲凹槽（內襯橄欖綠直磚與圓形立飲枱）；1200 砌磚牆背面收納往左趟開的 900 主入口門。入口左側斜牆貼身訂造 W780×D150 全高無手抽按彈櫃，拍盡洗手間外牆並隱藏總電掣箱（MCB）。
+        門面左區以透光方格玻璃磚牆嵌合平面平滑清玻璃窗，從門外直望店內對坐座椅與圓形茶几，並透視洗手間外牆與廚房後牆齊高（1700H）的橄欖綠直向瓷磚；左側斜牆拍盡洗手間外牆訂造 W780×D150 全高 MCB 按彈櫃。
       </p>
       <div class="sw-spec-tags">
         <span class="sw-tag">#7 全高按彈櫃 780×150</span>
@@ -3132,8 +3132,8 @@ const foldShell = makeOrigamiPivot(cafeRoot, -0.35, 0, -2.5);
   const [rw2x, rw2z] = svg2w(710, 452);
   const dx = rw2x - rw1x, dz = rw2z - rw1z;
   const rLen = Math.hypot(dx, dz);
-  const tileWall = new THREE.Mesh(new THREE.BoxGeometry(rLen * 0.92, 1.38, 0.025), matOliveTile);
-  tileWall.position.set((rw1x + rw2x) * 0.5 - 0.14, 0.72, (rw1z + rw2z) * 0.5 + 0.06);
+  const tileWall = new THREE.Mesh(new THREE.BoxGeometry(rLen * 0.92, 1.70, 0.025), matOliveTile);
+  tileWall.position.set((rw1x + rw2x) * 0.5 - 0.14, 0.85, (rw1z + rw2z) * 0.5 + 0.06);
   tileWall.rotation.y = -Math.atan2(dz, dx);
   tileWall.receiveShadow = true;
   foldShell.content.add(tileWall);
@@ -3216,40 +3216,76 @@ let slidingDoorMesh = null;
   addGlassBlockRect(gbX0 + nicheLeftW, 0.18 + nicheH, nicheW, DOOR_H - (0.18 + nicheH));
   foldStorefront.content.add(gbGridBlocks);
 
-  // Recessed Walnut Standing Niche (立飲凹槽)
+  // Smooth Flat Clear Viewing Glass Window (平滑平面清玻璃, flush with glass block facade)
   const nCx = gbX0 + gbW * 0.5;
-  const nDepth = 0.34;
-  // Walnut perimeter frame
-  const nTop = new THREE.Mesh(new THREE.BoxGeometry(nicheW + 0.06, 0.05, nDepth), matWalnut);
-  nTop.position.set(nCx, 0.18 + nicheH, zF - nDepth * 0.5 + 0.08);
+  const frameD = 0.13;
+  // Flush walnut window frame (top, sill, left & right jambs)
+  const nTop = new THREE.Mesh(new THREE.BoxGeometry(nicheW + 0.07, 0.05, frameD), matWalnut);
+  nTop.position.set(nCx, 0.18 + nicheH, zF + 0.02);
   foldStorefront.content.add(nTop);
+  const nSill = new THREE.Mesh(new THREE.BoxGeometry(nicheW + 0.07, 0.045, frameD), matWalnut);
+  nSill.position.set(nCx, 0.20, zF + 0.02);
+  foldStorefront.content.add(nSill);
   for (const s of [-1, 1]) {
-    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.05, nicheH, nDepth), matWalnut);
-    jamb.position.set(nCx + s * (nicheW * 0.5 + 0.01), 0.18 + nicheH * 0.5, zF - nDepth * 0.5 + 0.08);
+    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.045, nicheH, frameD), matWalnut);
+    jamb.position.set(nCx + s * (nicheW * 0.5 + 0.015), 0.18 + nicheH * 0.5, zF + 0.02);
     jamb.castShadow = true;
     foldStorefront.content.add(jamb);
   }
-  // Olive vertical tile lower backing + lime plaster upper backing inside niche
-  const nBackLow = new THREE.Mesh(new THREE.BoxGeometry(nicheW, 0.88, 0.04), matOliveTile);
-  nBackLow.position.set(nCx, 0.18 + 0.44, zF - nDepth + 0.09);
-  foldStorefront.content.add(nBackLow);
-  const nBackHi = new THREE.Mesh(new THREE.BoxGeometry(nicheW, nicheH - 0.88, 0.04), matPlaster);
-  nBackHi.position.set(nCx, 0.18 + 0.88 + (nicheH - 0.88) * 0.5, zF - nDepth + 0.09);
-  foldStorefront.content.add(nBackHi);
-  // Small round walnut standing coffee table inside niche (1020H)
+  // Single flat smooth transparent glass sheet (zero opaque backing — sees straight inside!)
+  const flatGlass = new THREE.Mesh(new THREE.BoxGeometry(nicheW, nicheH - 0.04, 0.012), matClearGlass);
+  flatGlass.position.set(nCx, 0.18 + nicheH * 0.5, zF + 0.02);
+  foldStorefront.content.add(flatGlass);
+
+  // Interior Window Seating Zone (店內玻璃位置：圓形茶几＋兩張對坐座椅)
+  const seatZone = new THREE.Group();
+  const seatZ = zF - 0.54;
+  // Low round walnut coffee table (茶几: 620H, Ø460)
   const tblTop = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.032, 24), matWalnut);
-  tblTop.position.set(nCx, 1.02, zF - 0.06); tblTop.castShadow = true;
-  foldStorefront.content.add(tblTop);
-  const tblLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.84, 12), matDarkSteel);
-  tblLeg.position.set(nCx, 0.60, zF - 0.06);
-  foldStorefront.content.add(tblLeg);
-  const tblBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 18), matDarkSteel);
-  tblBase.position.set(nCx, 0.192, zF - 0.06);
-  foldStorefront.content.add(tblBase);
-  // Little ceramic coffee cup on standing table
-  const nicheCup = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.03, 0.085, 14), matCeramic);
-  nicheCup.position.set(nCx + 0.06, 1.078, zF - 0.04);
-  foldStorefront.content.add(nicheCup);
+  tblTop.position.set(nCx, 0.62, seatZ); tblTop.castShadow = true; tblTop.receiveShadow = true;
+  seatZone.add(tblTop);
+  const tblLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.58, 12), matDarkSteel);
+  tblLeg.position.set(nCx, 0.31, seatZ);
+  seatZone.add(tblLeg);
+  const tblBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.022, 18), matDarkSteel);
+  tblBase.position.set(nCx, 0.011, seatZ);
+  seatZone.add(tblBase);
+  // Two ceramic coffee cups on the coffee table
+  for (const [cxOff, czOff] of [[-0.08, -0.04], [0.09, 0.05]]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.028, 0.075, 14), matCeramic);
+    cup.position.set(nCx + cxOff, 0.674, seatZ + czOff);
+    seatZone.add(cup);
+  }
+  // Two facing walnut café chairs (對坐座椅: left chair facing +X, right chair facing -X)
+  const makeCafeChair = (cx, cz, faceYaw) => {
+    const ch = new THREE.Group();
+    // Seat cushion/panel (450H)
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.036, 0.38), matWalnut);
+    seat.position.set(0, 0.44, 0); seat.castShadow = true; seat.receiveShadow = true;
+    ch.add(seat);
+    // Warm cream seat pad
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.028, 0.34), matCreamCab);
+    pad.position.set(0, 0.47, 0); ch.add(pad);
+    // Curved/angled walnut backrest
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.28, 0.032), matWalnut);
+    back.position.set(0, 0.69, -0.175); back.rotation.x = -0.10; back.castShadow = true;
+    ch.add(back);
+    // Four slim dark legs + backrest uprights
+    for (const sx of [-0.15, 0.15]) {
+      for (const sz of [-0.15, 0.15]) {
+        const legH = sz < 0 ? 0.78 : 0.43;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, legH, 8), matWalnut);
+        leg.position.set(sx, legH * 0.5, sz); leg.castShadow = true;
+        ch.add(leg);
+      }
+    }
+    ch.position.set(cx, 0, cz);
+    ch.rotation.y = faceYaw;
+    return ch;
+  };
+  seatZone.add(makeCafeChair(nCx - 0.46, seatZ,  Math.PI * 0.5));  // Left seat facing right toward table
+  seatZone.add(makeCafeChair(nCx + 0.46, seatZ, -Math.PI * 0.5));  // Right seat facing left toward table
+  foldFloor.content.add(seatZone);
 
   // SEG 3: 1200 mm MIDDLE BRICK WALL (砌磚牆 1200 + 趟門收納位 behind it)
   const bwX0 = gbX0 + gbW;
@@ -3364,11 +3400,22 @@ addRotBox(interiorGroup, 145, 0, 278, 173, 0, PREP_FLOOR_Y, matPrepFloor, true);
 // 2. Spec #10: Back Wall Overhead Structural Beam (高 1700, 深 170, along X=27..423)
 addRotBox(interiorGroup, 27, 0, 396, 14, 1.70, WALL_H - 1.70, matBeamAccent, true);
 
-// 3. Toilet Partition Walls & Food Prep Left Full-Height Wooden Partition
+// 3. Toilet Partition Walls & Food Prep Left Half-Height Partition
 addRotBox(interiorGroup, 74, 0, 5, 24, 0, WALL_H, matPlaster, true);       // Toilet right top stub
 addRotBox(interiorGroup, 74, 98, 5, 16, 0, WALL_H, matPlaster, true);      // Toilet right bottom stub
 addRotBox(interiorGroup, 28, 109, 51, 5, 0, WALL_H, matPlaster, true);     // Toilet bottom wall
 addRotBox(interiorGroup, 74, 24, 5, 74, 2.15, WALL_H - 2.15, matPlaster, false); // Transom over PD door
+
+// Olive-green vertical subway tiles on Toilet Exterior Wall (seen through the flat clear glass window, exact 1.70m height matching kitchen back wall!)
+{
+  const toiletTileTex = oliveTileTex.clone();
+  toiletTileTex.needsUpdate = true;
+  toiletTileTex.repeat.set(0.75, 1.9);
+  const matToiletOliveTile = patchIntroMat(new THREE.MeshStandardMaterial({ map: toiletTileTex, roughness: 0.24, metalness: 0.05 }));
+  addRotBox(interiorGroup, 41, 114, 38.5, 1.1, 0, 1.70, matToiletOliveTile, false);   // Outer face facing glass window
+  addRotBox(interiorGroup, 79, 0, 1.1, 24, 0, 1.70, matToiletOliveTile, false);       // Outer corridor top stub
+  addRotBox(interiorGroup, 79, 98, 1.1, 16.5, 0, 1.70, matToiletOliveTile, false);    // Outer corridor bottom stub
+}
 
 // Food Prep Left Partition (half-height matching the 900H double-swing kitchen door at Y=62..106!)
 addRotBox(interiorGroup, 141, 0, 5, 62, 0, PREP_FLOOR_Y + 0.90, matPlaster, true);      // Half-height partition flush with 900H swing door
