@@ -3147,7 +3147,17 @@ let slidingDoorMesh = null;
   addInkEdges(fascia, 42);
   foldStorefront.content.add(fascia);
 
-  // Glowing "ZEUS · 47A" Architectural Fascia Signboard (Canvas Texture Emissive Plaque)
+  // Projecting Right-Side Signboard Box (屋宇署條例：只限右側 2300 摺門上方招牌區域突出 BD Line 600 mm!)
+  const signBayX0 = x0 + 0.111 + 1.60 + 1.20 + 0.90 + 0.10; // exact alignment with 2300mm folding window bay
+  const signBayW = 2.30;
+  const signProj = 0.60; // exact 600mm projection beyond BD line zF
+  const signBox = new THREE.Mesh(new THREE.BoxGeometry(signBayW, WALL_H - DOOR_H, signProj), matPlasterExt);
+  signBox.position.set(signBayX0 + signBayW * 0.5, DOOR_H + (WALL_H - DOOR_H) * 0.5, zF + signProj * 0.5);
+  signBox.castShadow = true; signBox.receiveShadow = true;
+  addInkEdges(signBox, 42);
+  foldStorefront.content.add(signBox);
+
+  // Glowing "ZEUS · 47A" Architectural Signboard Lettering centered on the 600mm projecting signboard front face
   const signTex = makeCanvasTex(1024, 192, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#fff5d6';
@@ -3157,15 +3167,15 @@ let slidingDoorMesh = null;
     ctx.fillText('Z E U S   ·   4 7 A', w * 0.5, h * 0.52);
   }, 1, 1);
   const signPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.3, 0.42),
+    new THREE.PlaneGeometry(1.90, 0.36),
     new THREE.MeshBasicMaterial({ map: signTex, transparent: true, opacity: 0.96 })
   );
-  signPlane.position.set((x0 + xEnd) * 0.5 + 0.2, DOOR_H + 0.30, zF + 0.008);
+  signPlane.position.set(signBayX0 + signBayW * 0.5, DOOR_H + 0.31, zF + signProj + 0.008);
   foldStorefront.content.add(signPlane);
 
-  // Subtle brass sign underline bar
-  const signBar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.018, 0.014), matGlowSign);
-  signBar.position.set((x0 + xEnd) * 0.5 + 0.2, DOOR_H + 0.11, zF + 0.006);
+  // Subtle brass sign underline bar on the projecting signboard front face
+  const signBar = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.018, 0.014), matGlowSign);
+  signBar.position.set(signBayX0 + signBayW * 0.5, DOOR_H + 0.12, zF + signProj + 0.006);
   foldStorefront.content.add(signBar);
 
   // SEG 1: Far-left brick stub (111 mm, outer face flush at BD line zF)
