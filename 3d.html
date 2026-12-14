@@ -346,6 +346,114 @@
     box-shadow: 0 10px 28px rgba(0,0,0,0.3);
   }
   body.free-orbit #orbit-banner { display: flex; }
+  body.walk-mode { overflow: hidden; height: 100vh; }
+  body.walk-mode #scroll-world,
+  body.walk-mode #sw-rail,
+  body.walk-mode #orbit-banner { opacity: 0; pointer-events: none; display: none; }
+  body.walk-mode #viewport { cursor: grab; touch-action: none; }
+  body.walk-mode #viewport.dragging { cursor: grabbing; }
+
+  /* 170cm First-Person Eye-Level Walkthrough HUD */
+  #walk-hud {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 23;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: calc(100vw - 24px);
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: rgba(20, 17, 14, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(235, 211, 156, 0.36);
+    color: #f7f3eb;
+    font-size: 11.5px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  body.walk-mode #walk-hud { display: flex; }
+  .walk-status {
+    font-family: 'JetBrains Mono', 'PingFang HK', monospace;
+    font-size: 11px;
+    color: #ebd39c;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(235, 211, 156, 0.12);
+    border: 1px solid rgba(235, 211, 156, 0.25);
+    white-space: nowrap;
+  }
+  .walk-wp-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+  .walk-wp-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 248, 232, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f7f3eb;
+    font-family: inherit;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .walk-wp-btn:hover, .walk-wp-btn.active {
+    background: rgba(217, 119, 6, 0.86);
+    border-color: rgba(255, 237, 200, 0.65);
+    color: #fff;
+  }
+  .walk-hint {
+    font-size: 11px;
+    opacity: 0.72;
+    white-space: nowrap;
+  }
+
+  /* Compact On-Screen Walk D-Pad (Mobile + Mouse Friendly) */
+  #walk-dpad {
+    position: fixed;
+    right: 18px;
+    bottom: 84px;
+    z-index: 23;
+    display: none;
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 38px);
+    gap: 4px;
+    user-select: none;
+    touch-action: none;
+  }
+  body.walk-mode #walk-dpad { display: grid; }
+  .dpad-btn {
+    appearance: none;
+    border: 1px solid rgba(235, 211, 156, 0.34);
+    background: rgba(20, 17, 14, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fbf7ee;
+    font-size: 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s ease;
+  }
+  .dpad-btn:active, .dpad-btn.pressed {
+    background: rgba(217, 119, 6, 0.9);
+    border-color: #fffdf7;
+  }
+  body.hud-hidden #walk-hud,
+  body.hud-hidden #walk-dpad {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
 
   /* Scroll World & Editorial Chapters */
   #scroll-world {
@@ -673,6 +781,7 @@
     </div>
   </div>
   <div class="nav-controls">
+    <button id="btn-walk" class="hud-pill" title="170cm 第一身人視漫遊 (A)">170cm 漫遊 (A)</button>
     <button id="btn-mode" class="hud-pill" title="切換自由旋轉 / 返回滾動導覽 (Z)">自由旋轉 Free Orbit (Z)</button>
     <button id="btn-roof" class="hud-pill" title="屋頂剖視透視 (X)">屋頂透視 (X)</button>
     <button id="btn-ar" class="hud-pill" title="顯示 10 項手繪規格 3D 標註 (C)">10項規格標註 (C)</button>
@@ -697,6 +806,27 @@
 <div id="orbit-banner">
   <span>拖曳旋轉 · 滾輪縮放 · 右鍵平移</span>
   <button id="btn-exit-orbit" class="intro-skip">返回導覽 (Z)</button>
+</div>
+
+<div id="walk-hud" aria-label="170cm 人視漫遊控制">
+  <span id="walk-status" class="walk-status">170cm 人視 · 正門入口 · 視線 1.60m</span>
+  <div class="walk-wp-group">
+    <button class="walk-wp-btn active" data-wp="entrance">正門入口</button>
+    <button class="walk-wp-btn" data-wp="retail">吧台客區</button>
+    <button class="walk-wp-btn" data-wp="kitchen">廚房內</button>
+    <button class="walk-wp-btn" data-wp="toilet">洗手間</button>
+  </div>
+  <span class="walk-hint">方向鍵行路 · 拖曳環視</span>
+  <button id="btn-exit-walk" class="intro-skip">退出漫遊 (A)</button>
+</div>
+
+<div id="walk-dpad" aria-label="方向鍵移動">
+  <span></span>
+  <button class="dpad-btn" data-dir="fwd" title="向前 (↑)">▲</button>
+  <span></span>
+  <button class="dpad-btn" data-dir="left" title="向左 (←)">◀</button>
+  <button class="dpad-btn" data-dir="back" title="向後 (↓)">▼</button>
+  <button class="dpad-btn" data-dir="right" title="向右 (→)">▶</button>
 </div>
 
 <div id="scroll-cue">
@@ -4252,7 +4382,7 @@ window.addEventListener('wheel', () => {
 }, { passive: true });
 
 function goToChapter(idx) {
-  if (viewMode === 'orbit') setMode('scroll');
+  if (viewMode !== 'scroll') setMode('scroll');
   if (introActive) {
     introTime = INTRO_DURATION;
     applyIntro(INTRO_DURATION, clock.getElapsedTime());
@@ -4261,22 +4391,179 @@ function goToChapter(idx) {
   window.scrollTo({ top, behavior: 'smooth' });
 }
 
+// --- 170 cm First-Person Eye-Level Walkthrough Engine (Shortcut: A) ---
+const PERSON_EYE_BASE = 1.60; // 170cm tall person -> 1.60m natural eye level above standing floor
+const WALK_FOV = 58.0;
+const WALK_SPEED = 1.65;      // m/s comfortable indoor architectural walking speed
+const walkPos = new THREE.Vector3(0.25, PERSON_EYE_BASE, BL_Z + 0.72);
+let walkYaw = 0.0;
+let walkPitch = -0.04;
+let walkEyeY = PERSON_EYE_BASE;
+let walkDragging = false;
+let walkLastX = 0, walkLastY = 0;
+const walkMoveState = { fwd: false, back: false, left: false, right: false };
+const walkStatusEl = document.getElementById('walk-status');
+
+function worldToRot(wx, wz) {
+  const sx = wx / SCALE + SVG_CX;
+  const sy = wz / SCALE + SVG_CY;
+  const dx = sx - 106.0, dy = sy - 326.0;
+  const c = Math.cos(ROT_RAD), s = Math.sin(ROT_RAD);
+  return [dx * c - dy * s, dx * s + dy * c];
+}
+
+function getWalkZone(wx, wz) {
+  const [rx, ry] = worldToRot(wx, wz);
+  if (rx >= 143 && rx <= 436 && ry >= 0 && ry <= 174) {
+    return { name: '廚房配製室 (+80mm)', floorY: PREP_FLOOR_Y, eyeY: PERSON_EYE_BASE + PREP_FLOOR_Y };
+  }
+  if (rx >= 0 && rx <= 78 && ry >= 0 && ry <= 113) {
+    return { name: '洗手間 (+0mm)', floorY: 0, eyeY: PERSON_EYE_BASE };
+  }
+  if (wz > BL_Z) {
+    return { name: '伊利近街正門 (+0mm)', floorY: 0, eyeY: PERSON_EYE_BASE };
+  }
+  return { name: '客區 / 通道 (+0mm)', floorY: 0, eyeY: PERSON_EYE_BASE };
+}
+
+function setWalkWaypoint(wpName) {
+  const [barTx, barTz] = rot2w(310, 142);
+  const [kitPx, kitPz] = rot2w(275, 83);
+  const [kitTx, kitTz] = rot2w(340, 145);
+  const [toiPx, toiPz] = rot2w(64, 54);
+  const [toiTx, toiTz] = rot2w(30, 48);
+  const WAYPOINTS = {
+    entrance: { pos: new THREE.Vector3(0.25, PERSON_EYE_BASE, BL_Z + 0.72), target: new THREE.Vector3(barTx, 1.38, barTz) },
+    retail:   { pos: new THREE.Vector3(0.55, PERSON_EYE_BASE, 1.32),        target: new THREE.Vector3(barTx, 1.25, barTz) },
+    kitchen:  { pos: new THREE.Vector3(kitPx, PERSON_EYE_BASE + PREP_FLOOR_Y, kitPz), target: new THREE.Vector3(kitTx, 1.30, kitTz) },
+    toilet:   { pos: new THREE.Vector3(toiPx, PERSON_EYE_BASE, toiPz),      target: new THREE.Vector3(toiTx, 1.18, toiTz) }
+  };
+  const wp = WAYPOINTS[wpName] || WAYPOINTS.entrance;
+  walkPos.copy(wp.pos);
+  walkEyeY = wp.pos.y;
+  const dx = wp.target.x - wp.pos.x;
+  const dy = wp.target.y - wp.pos.y;
+  const dz = wp.target.z - wp.pos.z;
+  const horiz = Math.max(0.001, Math.hypot(dx, dz));
+  walkYaw = Math.atan2(-dx, -dz);
+  walkPitch = clamp(Math.atan2(dy, horiz), -1.15, 1.15);
+  document.querySelectorAll('.walk-wp-btn').forEach(b => b.classList.toggle('active', b.dataset.wp === wpName));
+  updateWalkCamera(0);
+}
+
+function updateWalkCamera(dt) {
+  // Forward & right vectors in horizontal XZ plane
+  const fwdX = -Math.sin(walkYaw), fwdZ = -Math.cos(walkYaw);
+  const rightX = Math.cos(walkYaw), rightZ = -Math.sin(walkYaw);
+  let mx = 0, mz = 0;
+  if (walkMoveState.fwd)   { mx += fwdX;   mz += fwdZ; }
+  if (walkMoveState.back)  { mx -= fwdX;   mz -= fwdZ; }
+  if (walkMoveState.right) { mx += rightX; mz += rightZ; }
+  if (walkMoveState.left)  { mx -= rightX; mz -= rightZ; }
+  const mLen = Math.hypot(mx, mz);
+  if (mLen > 0.001 && dt > 0) {
+    walkPos.x += (mx / mLen) * WALK_SPEED * dt;
+    walkPos.z += (mz / mLen) * WALK_SPEED * dt;
+    // Clamp gently within exterior street apron & shop footprint envelope
+    walkPos.x = clamp(walkPos.x, -4.35, 3.45);
+    walkPos.z = clamp(walkPos.z, -2.65, BL_Z + 2.85);
+  }
+  const zone = getWalkZone(walkPos.x, walkPos.z);
+  walkEyeY = dt > 0 ? lerp(walkEyeY, zone.eyeY, 1 - Math.exp(-dt * 12)) : zone.eyeY;
+  walkPos.y = walkEyeY;
+  camera.position.copy(walkPos);
+  const lookDir = new THREE.Vector3(
+    -Math.sin(walkYaw) * Math.cos(walkPitch),
+    Math.sin(walkPitch),
+    -Math.cos(walkYaw) * Math.cos(walkPitch)
+  );
+  const lookTarget = walkPos.clone().add(lookDir);
+  camera.lookAt(lookTarget);
+  curCamPos.copy(walkPos);
+  curCamTarget.copy(lookTarget);
+  if (Math.abs(camera.fov - WALK_FOV) > 0.05) {
+    camera.fov = WALK_FOV;
+    camera.updateProjectionMatrix();
+  }
+  walkStatusEl.textContent = `170cm 人視 · ${zone.name} · 視線 ${walkEyeY.toFixed(2)}m`;
+}
+
+// Drag-to-look (mouse + touch, zero Pointer Lock traps)
+viewport.addEventListener('pointerdown', (e) => {
+  if (viewMode !== 'walk') return;
+  walkDragging = true;
+  walkLastX = e.clientX;
+  walkLastY = e.clientY;
+  viewport.classList.add('dragging');
+  try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+});
+viewport.addEventListener('pointermove', (e) => {
+  if (viewMode !== 'walk' || !walkDragging) return;
+  const dx = e.clientX - walkLastX;
+  const dy = e.clientY - walkLastY;
+  walkLastX = e.clientX;
+  walkLastY = e.clientY;
+  walkYaw -= dx * 0.0052;
+  walkPitch = clamp(walkPitch - dy * 0.0042, -1.15, 1.15);
+});
+const endWalkDrag = () => {
+  walkDragging = false;
+  viewport.classList.remove('dragging');
+};
+viewport.addEventListener('pointerup', endWalkDrag);
+viewport.addEventListener('pointercancel', endWalkDrag);
+
+// On-screen D-pad press & hold
+document.querySelectorAll('.dpad-btn').forEach(btn => {
+  const dir = btn.dataset.dir;
+  const start = (e) => { e.preventDefault(); walkMoveState[dir] = true; btn.classList.add('pressed'); };
+  const stop  = ()  => { walkMoveState[dir] = false; btn.classList.remove('pressed'); };
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('pointercancel', stop);
+});
+
+document.querySelectorAll('.walk-wp-btn').forEach(btn => {
+  btn.addEventListener('click', () => setWalkWaypoint(btn.dataset.wp));
+});
+
 function setMode(mode) {
+  const prevMode = viewMode;
   viewMode = mode;
   const isOrbit = mode === 'orbit';
-  if (isOrbit && introActive) {
+  const isWalk = mode === 'walk';
+  if ((isOrbit || isWalk) && introActive) {
     introTime = INTRO_DURATION;
     applyIntro(INTRO_DURATION, clock.getElapsedTime());
   }
   document.body.classList.toggle('free-orbit', isOrbit);
+  document.body.classList.toggle('walk-mode', isWalk);
   document.getElementById('btn-mode').classList.toggle('active', isOrbit);
   document.getElementById('btn-mode').textContent = isOrbit ? '返回滾動導覽 (Z)' : '自由旋轉 Free Orbit (Z)';
+  document.getElementById('btn-walk').classList.toggle('active', isWalk);
+  document.getElementById('btn-walk').textContent = isWalk ? '退出漫遊 (A)' : '170cm 漫遊 (A)';
   controls.enabled = isOrbit;
+  if (!isWalk) {
+    walkMoveState.fwd = walkMoveState.back = walkMoveState.left = walkMoveState.right = false;
+    walkDragging = false;
+    viewport.classList.remove('dragging');
+  }
   if (isOrbit) {
     controls.target.copy(curCamTarget);
     controls.update();
     heroScrim.style.opacity = '0';
     scrollCue.style.opacity = '0';
+  } else if (isWalk) {
+    heroScrim.style.opacity = '0';
+    scrollCue.style.opacity = '0';
+    // Keep real ceiling closed by default in eye-level walk mode (unless user toggled roofCutaway X)
+    foldRoof.pivot.visible = !roofCutaway;
+    roofMesh.castShadow = !roofCutaway;
+    if (prevMode !== 'walk') setWalkWaypoint('entrance');
+  } else {
+    // Returning to scroll tour restores smooth FOV
+    curFov = camera.fov;
   }
 }
 
@@ -4295,7 +4582,7 @@ function toggleAR(forceState = null) {
 }
 
 function replayIntro() {
-  if (viewMode === 'orbit') setMode('scroll');
+  if (viewMode !== 'scroll') setMode('scroll');
   window.scrollTo({ top: 0, behavior: 'instant' });
   lockedMood = null;
   document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('active', b.dataset.mood === 'auto'));
@@ -4309,6 +4596,8 @@ document.getElementById('btn-skip-intro').addEventListener('click', () => {
   applyIntro(INTRO_DURATION, clock.getElapsedTime());
 });
 document.getElementById('btn-replay').addEventListener('click', replayIntro);
+document.getElementById('btn-walk').addEventListener('click', () => setMode(viewMode === 'walk' ? 'scroll' : 'walk'));
+document.getElementById('btn-exit-walk').addEventListener('click', () => setMode('scroll'));
 document.getElementById('btn-mode').addEventListener('click', () => setMode(viewMode === 'orbit' ? 'scroll' : 'orbit'));
 document.getElementById('btn-exit-orbit').addEventListener('click', () => setMode('scroll'));
 document.getElementById('btn-roof').addEventListener('click', () => toggleRoof());
@@ -4334,12 +4623,27 @@ document.querySelectorAll('.mood-btn').forEach(btn => {
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (viewMode === 'walk') {
+    if (e.key === 'ArrowUp')    { e.preventDefault(); walkMoveState.fwd = true; return; }
+    if (e.key === 'ArrowDown')  { e.preventDefault(); walkMoveState.back = true; return; }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); walkMoveState.left = true; return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); walkMoveState.right = true; return; }
+    if (e.key === 'Escape')     { setMode('scroll'); return; }
+  }
   const k = e.key.toLowerCase();
-  if (k === 'z') setMode(viewMode === 'orbit' ? 'scroll' : 'orbit');
+  if (k === 'a') setMode(viewMode === 'walk' ? 'scroll' : 'walk');
+  else if (k === 'z') setMode(viewMode === 'orbit' ? 'scroll' : 'orbit');
   else if (k === 'x') toggleRoof();
   else if (k === 'c') toggleAR();
   else if (k === 'v') replayIntro();
   else if (k === 'h') document.body.classList.toggle('hud-hidden');
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'ArrowUp')    walkMoveState.fwd = false;
+  if (e.key === 'ArrowDown')  walkMoveState.back = false;
+  if (e.key === 'ArrowLeft')  walkMoveState.left = false;
+  if (e.key === 'ArrowRight') walkMoveState.right = false;
 });
 
 window.addEventListener('resize', () => {
@@ -4380,6 +4684,7 @@ window.__sceneDebug = {
     updateARPositions();
     renderer.render(scene, camera);
   },
+  setWalkWaypoint,
   toggleAR,
   toggleRoof,
   setMode
@@ -4431,6 +4736,12 @@ function animate(now) {
   if (introActive) {
     introTime = Math.min(INTRO_DURATION, introTime + dt);
     applyIntro(introTime, elapsed);
+  } else if (viewMode === 'walk') {
+    updateWalkCamera(dt);
+    foldRoof.pivot.visible = !roofCutaway;
+    roofMesh.castShadow = !roofCutaway;
+    const [mA, mB, mU] = getScrollMoodBlend(readScrollProgress());
+    applyMoodBlend(mA, mB, mU, 1.0);
   } else if (viewMode === 'orbit') {
     controls.update();
     curCamPos.copy(camera.position);
